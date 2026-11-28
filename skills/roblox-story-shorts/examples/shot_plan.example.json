@@ -1,0 +1,54 @@
+{
+  "title": "Ở thế giới này, ai càng ngủ nhiều càng giàu",
+  "aspect": "9:16",
+  "lighting_default": "Noon",
+  "actors": [
+    { "name": "MainChar", "role": "Bé trai 9 tuổi, nhà nghèo vì ba mất ngủ" },
+    { "name": "RichNeighbor", "role": "Hàng xóm ngủ 20 tiếng mỗi ngày" }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "duration": 3.4,
+      "lighting": "Noon",
+      "text": "Ở thị trấn này, cứ ngủ thêm một tiếng là tài khoản tự nhảy mười triệu.",
+      "camera": { "actor": "MainChar", "shotType": "WS", "yawDeg": -15, "dolly": 0.9 },
+      "actions": [
+        { "actor": "MainChar", "mood": "sad", "talking": true, "anim": "idle" },
+        { "actor": "RichNeighbor", "mood": "sleepy", "talking": false, "anim": "sleep" }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": 2,
+      "duration": 3.1,
+      "text": "Còn nhà tôi thì nghèo rớt mồng tơi, chỉ vì ba tôi bị mất ngủ kinh niên.",
+      "camera": { "actor": "MainChar", "shotType": "MCU", "yawDeg": 12, "dolly": 0.5 },
+      "actions": [
+        { "actor": "MainChar", "mood": "sweat", "talking": true, "anim": "talk" }
+      ]
+    },
+    {
+      "id": 3,
+      "duration": 3.2,
+      "lighting": "Sunset",
+      "text": "Nhìn sang bên kia đường, ông hàng xóm đang ngáy khò khò trên chiếc giường vàng.",
+      "camera": { "actor": "RichNeighbor", "shotType": "Low", "yawDeg": -20, "dolly": 0.7 },
+      "actions": [
+        { "actor": "RichNeighbor", "mood": "smug", "talking": false, "anim": "sleep" }
+      ],
+      "sfx": "coin"
+    },
+    {
+      "id": 4,
+      "duration": 2.9,
+      "lighting": "Dramatic",
+      "text": "Nhưng tối hôm đó, tôi phát hiện ra một bí mật khiến cả phố chết lặng.",
+      "camera": { "actor": "MainChar", "shotType": "CU", "yawDeg": 0, "dolly": 0.8, "shakeIntensity": 0.1 },
+      "actions": [
+        { "actor": "MainChar", "mood": "shocked", "talking": true, "anim": "shock" }
+      ],
+      "sfx": "shock"
+    }
+  ]
+}
