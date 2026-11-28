@@ -23,6 +23,8 @@ export type ActorDirective = {
 	faceToward: (Vector3 | string)?,
 	mood: string?,
 	talking: boolean?,
+	mouthTrack: string?, -- Chuỗi khẩu hình tiếng Việt ("CCAAOOEE...") từ audio_timing.py
+	mouthStep: number?,
 	lookOffset: Vector2?,
 	anim: string?,
 	moveTo: Vector3?,
@@ -228,7 +230,9 @@ local function applyActions(actions: { ActorDirective }?, duration: number, acto
 			if act.lookOffset then
 				FaceModule.LookOffset(model, act.lookOffset.X, act.lookOffset.Y)
 			end
-			if act.talking ~= nil then
+			if act.mouthTrack and act.mouthTrack ~= "" then
+				FaceModule.PlayMouthTrack(model, act.mouthTrack, act.mouthStep)
+			elseif act.talking ~= nil then
 				FaceModule.SetTalking(model, act.talking)
 			end
 			if act.anim then

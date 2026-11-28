@@ -527,6 +527,53 @@ function FaceModule.SetTalking(character: Model, isTalking: boolean)
 	end)
 end
 
+-- Khẩu hình khớp âm tiếng Việt theo track sinh ra từ audio_timing.py (stepSec ~ 0.06s)
+-- Mã khẩu hình: "C" (đóng/im lặng/m-b-p), "A" (mở rộng a/ă/â), "O" (tròn o/ô/ơ/u/ư), "E" (ngang e/ê/i)
+function FaceModule.PlayMouthTrack(character: Model, track: string, stepSec: number?)
+	local st = FaceModule.Attach(character)
+	if not st then
+		return
+	end
+
+	st.talking = true
+	st.talkToken += 1
+	local token = st.talkToken
+	local dt = stepSec or 0.06
+
+	local visemes: { [string]: { w: number, h: number, r: number, teeth: boolean } } = {
+		C = { w = 0.19, h = 0.036, r = 0.50, teeth = false },
+		A = { w = 0.26, h = 0.165, r = 0.38, teeth = true },
+		O = { w = 0.17, h = 0.155, r = 0.50, teeth = false },
+		E = { w = 0.29, h = 0.085, r = 0.34, teeth = true },
+	}
+
+	task.spawn(function()
+		local t0 = os.clock()
+		local len = #track
+		for i = 1, len do
+			if states[character] ~= st or not st.talking or st.talkToken ~= token or st.gui.Parent == nil then
+				return
+			end
+			local code = string.sub(track, i, i)
+			local v = visemes[code] or visemes.C
+			local spec = MOODS[st.mood] or MOODS.neutral
+			st.mouth.Size = UDim2.fromScale(v.w, v.h)
+			st.mouth.Position = UDim2.fromScale(0.5, spec.mouthY)
+			st.mouthCorner.CornerRadius = UDim.new(v.r, 0)
+			st.teeth.Visible = v.teeth or spec.showTeeth
+
+			local targetElapsed = i * dt
+			local remain = targetElapsed - (os.clock() - t0)
+			if remain > 0 then
+				task.wait(remain)
+			end
+		end
+		if states[character] == st and st.talkToken == token then
+			FaceModule.SetTalking(character, false)
+		end
+	end)
+end
+
 function FaceModule.Detach(character: Model)
 	local st = states[character]
 	if not st then

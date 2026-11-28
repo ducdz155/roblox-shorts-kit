@@ -94,37 +94,43 @@ python "<skill_dir>/scripts/audio_timing.py" check
 ---
 
 ### Bước 3: Nạp bộ khung Luau & Dựng cảnh trong Roblox Studio
-1. Kiểm tra Place đang mở đã có bộ module trong `ReplicatedStorage/StoryKit/` chưa. Nếu chưa, dùng MCP `Roblox_Studio` nạp 4 module từ `<skill_dir>/luau/`:
+1. Kiểm tra Place đang mở đã có bộ module trong `ReplicatedStorage/StoryKit/` chưa. Nếu chưa, dùng MCP `Roblox_Studio` nạp các module từ `<skill_dir>/luau/`:
    * `ReplicatedStorage/StoryKit/LightingPresets` ([LightingPresets.luau](./luau/LightingPresets.luau))
-   * `ReplicatedStorage/StoryKit/FaceModule` ([FaceModule.luau](./luau/FaceModule.luau))
+   * `ReplicatedStorage/StoryKit/FaceModule` ([FaceModule.luau](./luau/FaceModule.luau)) — có sẵn 12 cảm xúc + `PlayMouthTrack` lip-sync tiếng Việt
    * `ReplicatedStorage/StoryKit/ActorModule` ([ActorModule.luau](./luau/ActorModule.luau))
    * `ReplicatedStorage/StoryKit/DirectorModule` ([DirectorModule.luau](./luau/DirectorModule.luau))
+   * `ReplicatedStorage/StoryKit/SetBuilderModule` ([SetBuilderModule.luau](./luau/SetBuilderModule.luau)) — tự dựng phố tương phản / phòng nội thất / lớp học đẹp
+   * `ReplicatedStorage/StoryKit/CharacterBuilderModule` ([CharacterBuilderModule.luau](./luau/CharacterBuilderModule.luau)) — tự tạo nhân vật R15 mặc đồ + tóc 3D + phụ kiện
    * `StarterPlayer/StarterPlayerScripts/ShotRunner` ([ShotRunner.client.luau](./luau/ShotRunner.client.luau))
 2. **Dựng bối cảnh & nhân vật** vào `Workspace/StoryScene/`:
    * Đọc [references/template-setup.md](./references/template-setup.md).
-   * Nếu Place đã có `ReplicatedStorage/Templates` (bối cảnh + nhân vật mẫu), ưu tiên **Clone** từ đó.
-   * Nếu Place trống, dựng gọn trong `Workspace/StoryScene/Set` và tạo nhân vật R15 mẫu trong `Workspace/StoryScene/Actors/` (đặt tên rõ ràng khớp với `script.json`, ví dụ `MainChar`, `RichNeighbor`).
+   * Nếu Place đã có `ReplicatedStorage/Templates`, ưu tiên **Clone** từ đó.
+   * Nếu Place trống, gọi `SetBuilderModule.BuildStreetSet()` (hoặc `BuildRoomSet` / `BuildClassroomSet`) và `CharacterBuilderModule.Build(...)` thay vì xây khối hộp thô. Nếu chèn model từ Creator Store, luôn gọi `SetBuilderModule.SanitizeModel(model)` để xóa script lạ.
    * Áp dụng ánh sáng đẹp ngay lập tức qua `LightingPresets.Apply("Noon" | "Sunset" | "Night" | "Dramatic")`.
    * Nếu có plugin animation trên máy (như Blender/Rojo animation workflow), gắn Animation ID vào bảng `ActorModule.ANIMATION_IDS`; nếu chưa có, `ActorModule` đã có sẵn chuyển động procedural (`idle`, `talk`, `shock`, `nod`, `shake`) dùng được ngay.
 
 ---
 
-### Bước 4: Lập bảng Shot Plan & Đưa vào `DirectorModule`
+### Bước 4: Lập bảng Shot Plan & Tự sinh `ShotData.luau` (có Lip-Sync)
 1. Đọc [references/camera-grammar.md](./references/camera-grammar.md).
-2. Luôn đảm bảo:
-   * **Không để 1 góc đứng chết quá 4 giây**: mọi shot đều dùng `dolly` nhẹ hoặc `tween` mượt bằng `TweenService`.
-   * **Đa dạng cỡ cảnh** liên tục giữa các shot liên tiếp (`WS` → `MCU` → `CU` → `OTS` → `Low`), dùng sẵn hàm `Director.FrameActor(...)` để khung hình luôn căn chuẩn mặt nhân vật mà không bị lệch tọa độ.
-   * **Biểu cảm & nhép miệng**: mỗi shot gán đúng `mood` (`neutral`, `happy`, `excited`, `sad`, `crying`, `angry`, `shocked`, `scared`, `sleepy`, `sweat`, `smug`, `confused`) và `talking = true` cho nhân vật đang nói.
-3. Ghi bảng `ShotData` (ModuleScript `ReplicatedStorage/StoryKit/ShotData`) khớp chính xác `duration` từ `<project>/timing.json`.
-4. Tham khảo cấu trúc mẫu tại [examples/shot_plan.example.json](./examples/shot_plan.example.json).
+2. Chạy lệnh sinh tự động `ShotData.luau` khớp 100% thời lượng + `mouthTrack` lip-sync tiếng Việt từ `timing.json`:
+   ```powershell
+   python "<skill_dir>/scripts/audio_timing.py" generate-shotdata --script "<project>/script.json" --timing "<project>/timing.json" --out "<project>/ShotData.luau"
+   ```
+3. Nạp nội dung `<project>/ShotData.luau` vào ModuleScript `ReplicatedStorage/StoryKit/ShotData` qua MCP `Roblox_Studio`. Tham khảo thêm [examples/shot_plan.example.json](./examples/shot_plan.example.json).
 
 ---
 
 ### Bước 5: Xem trước & Quay màn hình 9:16 từ Roblox Studio
 1. Nhắc người dùng kiểm tra 3 thứ trước khi bấm Play/Run trong Roblox Studio:
-   * Bật **Device Emulator** tỷ lệ **9:16** (`1080x1920` hoặc iPhone/Vertical).
+   * Bật **Device Emulator** tỷ lệ **9:16** (`1080x1920`).
    * Để cửa sổ Roblox Studio nổi trên cùng, màn hình không bị tắt.
-   * Mở **OBS Studio** (hoặc tool quay màn hình trên máy) bắt đúng khung hình 9:16 ở 60fps.
+   * Có thể quay trực tiếp không cần cài OBS bằng script [studio_capture.py](./scripts/studio_capture.py):
+     ```powershell
+     python "<skill_dir>/scripts/studio_capture.py" list
+     python "<skill_dir>/scripts/studio_capture.py" record --duration <tong_giay + 2.5> --out "<project>/takes/full_take.mp4"
+     ```
+     (Hoặc dùng OBS Studio 60fps nếu muốn.)
 2. Trong lúc Play, `ShotRunner` tự động ẩn toàn bộ giao diện Roblox (`CoreGui`) và hỗ trợ phím tắt:
    * **`R`** — Chạy toàn bộ các shot từ đầu tới cuối (0 chữ HUD trên màn hình, dùng để quay).
    * **`1`..`9`** hoặc gọi `Director.PlayShot(N)` — Quay lại **đúng 1 shot bị lỗi** mà không cần quay lại cả video.
@@ -134,7 +140,7 @@ python "<skill_dir>/scripts/audio_timing.py" check
 
 ---
 
-### Bước 6: Hậu kỳ, Ghép âm thanh & Xuất video 9:16 chuẩn YouTube/TikTok
+### Bước 6: Hậu kỳ, Ghép âm thanh & Xuất video 9:16 (Phụ đề Kinetic nhảy màu từng từ)
 Chạy lệnh dựng tự động bằng `ffmpeg`:
 
 ```powershell
@@ -142,6 +148,7 @@ python "<skill_dir>/scripts/assemble_short.py" `
   --video "<project>/takes/full_take.mp4" `
   --voice "<project>/audio_clean/voice_full.mp3" `
   --srt "<project>/subtitles.srt" `
+  --sub-style kinetic `
   --bgm "<project>/sfx/bgm.mp3" `
   --sfx-plan "<project>/sfx/sfx_plan.json" `
   --out "<project>/exports/final_short.mp4"
@@ -153,8 +160,8 @@ Script sẽ tự động:
 * Scale/crop đúng `1080x1920` (9:16), chuẩn màu `yuv420p`, `H.264`.
 * Trộn `voice_full.mp3` + nhạc nền hạ xuống `-22dB` + SFX đúng mốc giây.
 * Chuẩn hóa âm lượng tổng thể `-14 LUFS` chuẩn YouTube/TikTok.
-* Render phụ đề ASS đặt đúng **vùng an toàn 9:16** (không bị nút Like/Comment/Caption che) với font đậm có viền đen sắc nét.
-* Nếu máy có **MCP `capcut`** và người dùng muốn thêm hiệu ứng chữ nhảy từng từ hoặc zoom giật mạnh hơn, hướng dẫn/tạo project CapCut từ file `exports/final_short_nosub.mp4` (thêm cờ `--no-burn-sub`).
+* Render **phụ đề ASS kiểu Kinetic** (nhảy màu vàng nổi bật từng từ khi đọc + bật cỡ nhẹ, đặt đúng vùng an toàn 9:16 không bị nút Like/Comment/Caption che).
+* Nếu máy có **MCP `capcut`** và người dùng muốn dùng thêm hiệu ứng CapCut, thêm cờ `--no-burn-sub` rồi nạp vào CapCut MCP.
 
 ---
 

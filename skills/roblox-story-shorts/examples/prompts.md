@@ -2,31 +2,19 @@
 
 ---
 
-## 1. Prompt test nhanh 15 giây (Kiểm tra toàn bộ dây chuyền lần đầu)
+## 1. Prompt Autopilot 1 dòng (Tự làm hết từ A–Z!)
 
 ```text
-Dùng skill /roblox-story-shorts, chạy kiểm tra môi trường trước rồi làm 1 clip thử nghiệm ngắn khoảng 15 giây (4 shot, 9:16): "Ở thế giới này, ai càng ngủ nhiều càng giàu".
-
-Làm từng bước một và dừng báo mình kiểm tra sau mỗi bước:
-1. Viết script.json (4 shot) để mình duyệt.
-2. Tạo giọng đọc tiếng Việt bằng ElevenLabs (/text-to-speech) cho từng shot + chạy audio_timing.py đo timing và xuất subtitles.srt.
-3. Nạp 4 module StoryKit + ShotRunner + ShotData vào Place Roblox Studio đang mở qua MCP Roblox_Studio, dựng góc phố đơn giản với 2 nhân vật MainChar và RichNeighbor.
-4. Hướng dẫn mình bấm [R] quay 9:16 trong Roblox Studio rồi chạy assemble_short.py ghép thành exports/test_short.mp4.
+Dùng skill /roblox-shorts-autopilot, tự làm trọn gói 1 video Short 9:16 dài khoảng 25 giây: "Ở thế giới này, ai càng ngủ nhiều càng giàu".
+Tự làm hết từ A đến Z: tạo thư mục dự án, viết kịch bản, tạo giọng + SFX + nhạc nền bằng ElevenLabs, phân tích lip-sync tiếng Việt, dựng bối cảnh phố tương phản (nhà nghèo vs biệt thự vàng) + 2 nhân vật đẹp trong Roblox Studio, tự sinh ShotData.luau và quay + ghép xuất MP4 có phụ đề nhảy màu từng từ. Chỉ dừng 1 lần sau khi viết kịch bản cho mình duyệt nhanh rồi chạy tiếp hết luôn.
 ```
 
 ---
 
-## 2. Prompt làm video Short đầy đủ (90–120 giây, có Hook + Twist)
+## 2. Prompt Autopilot "lười tối đa" (Không cần hỏi duyệt kịch bản)
 
 ```text
-Dùng skill /roblox-story-shorts, làm một video Short dọc 9:16 dài khoảng 2 phút với chủ đề:
-"Ở thế giới này, mỗi người chỉ được nói đúng 100 chữ mỗi ngày."
-
-Yêu cầu:
-- Bước 1: Đưa trước 3 hướng tiền đề + tiêu đề có cú twist cuối móc lại câu mở đầu để mình chọn.
-- Giọng kể: tiếng Việt tự nhiên, nhịp nhanh, có xen câu thoại trực tiếp của nhân vật.
-- Dựng cảnh bằng kho có sẵn trong ReplicatedStorage/Templates (nếu có) và áp dụng ánh sáng Noon -> Sunset -> Dramatic ở đoạn twist.
-- Chỉ sang bước tiếp theo sau khi mình duyệt.
+Dùng skill /roblox-shorts-autopilot, tự làm hết không cần hỏi 1 video Short 9:16 (~30 giây) chủ đề: "Ở thế giới này, ai nói dối thì đầu sẽ to dần lên". Tự dựng bối cảnh lớp học và 2 nhân vật, tạo giọng ElevenLabs + SFX + lip-sync + ShotData trong Roblox Studio, rồi hướng dẫn đúng lúc quay 9:16 và xuất ra exports/final_short.mp4 với phụ đề kinetic.
 ```
 
 ---
@@ -34,14 +22,14 @@ Yêu cầu:
 ## 3. Prompt sửa đúng 1 shot bị lỗi (không làm lại cả video)
 
 ```text
-Dùng skill /roblox-story-shorts: Shot 6 bị lệch góc máy và nhân vật MainChar nhìn sai hướng.
-Hãy chỉ sửa đúng Shot 6 trong ReplicatedStorage/StoryKit/ShotData (chuyển sang cỡ cảnh CU, góc yawDeg = 10, mood = "shocked", faceToward về phía camera), giữ nguyên mọi shot khác, rồi hướng dẫn mình bấm phím 6 trong Studio để quay lại riêng take shot_06.mp4 và ghép lại video.
+Dùng skill /roblox-story-shorts: Shot 4 bị lệch góc máy và nhân vật MainChar nhìn sai hướng.
+Hãy chỉ sửa đúng Shot 4 trong `script.json` (cỡ cảnh CU, yawDeg = 10, mood = "shocked"), chạy lại `generate-shotdata`, cập nhật `ReplicatedStorage/StoryKit/ShotData` trong Studio, rồi giúp mình quay lại đúng Shot 4 và ghép lại video.
 ```
 
 ---
 
-## 4. Prompt xuất bản sạch không burn phụ đề để đánh bóng thêm trên CapCut
+## 4. Prompt xuất sạch để đánh bóng thêm trên CapCut MCP
 
 ```text
-Dùng skill /roblox-story-shorts: chạy assemble_short.py với cờ --no-burn-sub để xuất video 1080x1920 đã trộn sẵn voice + SFX + nhạc nền chuẩn -14 LUFS thành exports/short_clean.mp4, sau đó dùng MCP capcut tạo project mới nhập exports/short_clean.mp4 và file subtitles.srt để mình chọn mẫu chữ động.
+Dùng skill /roblox-story-shorts: chạy `assemble_short.py --no-burn-sub` để xuất `exports/short_clean.mp4` (đã trộn sẵn voice + SFX + nhạc nền chuẩn -14 LUFS), rồi dùng MCP `capcut` tự tạo project nhập `exports/short_clean.mp4` và `subtitles.srt`.
 ```

@@ -67,8 +67,19 @@ def escape_ass_text(text: str) -> str:
     return text.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}").replace("\n", r"\N")
 
 
-def srt_to_shorts_ass(srt_path: Path, ass_path: Path, font_name: str, font_size: int, margin_v: int) -> Path:
-    """Tạo file ASS tối ưu vùng an toàn 1080x1920 cho YouTube Shorts / TikTok."""
+def srt_to_shorts_ass(
+    srt_path: Path,
+    ass_path: Path,
+    font_name: str,
+    font_size: int,
+    margin_v: int,
+    style_mode: str = "kinetic",
+) -> Path:
+    """
+    Tạo file ASS tối ưu vùng an toàn 1080x1920 cho YouTube Shorts / TikTok.
+    - kinetic (mặc định): Nổi bật từng từ màu vàng rực (&H0000EAFF&) kèm hiệu ứng pop nhẹ khi đọc tới từ đó.
+    - static: Hiện cả cụm 3-5 từ cố định màu trắng viền đen sắc nét.
+    """
     raw = srt_path.read_text(encoding="utf-8-sig")
     blocks = re.split(r"\r?\n\s*\r?\n", raw.strip())
 
@@ -81,7 +92,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Shorts,{font_name},{font_size},&H00FFFFFF,&H0000FFFF,&H00121216,&H96000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,140,{margin_v},1
+Style: Shorts,{font_name},{font_size},&H00FFFFFF,&H0000EAFF,&H00121216,&H96000000,-1,0,0,0,100,100,0,0,1,7,2,2,90,140,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -98,8 +109,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         start_str, end_str = time_line.split("-->", 1)
         s_t = parse_srt_timestamp(start_str)
         e_t = parse_srt_timestamp(end_str)
-        txt = escape_ass_text(" ".join(text_lines))
-        events.append(f"Dialogue: 0,{format_ass_time(s_t)},{format_ass_time(e_t)},Shorts,,0,0,0,,{txt}")
+        phrase = " ".join(text_lines).strip()
+        words = phrase.split()
+
+        if style_mode == "kinetic" and len(words) >= 2 and (e_t - s_t) >= 0.25:
+            weights = [max(1, len(w)) for w in words]
+            total_w = sum(weights)
+            w_cursor = s_t
+            for w_idx, w in enumerate(words):
+                w_dur = (e_t - s_t) * (weights[w_idx] / total_w)
+                w_end = e_t if w_idx == len(words) - 1 else (w_cursor + w_dur)
+                parts: list[str] = []
+                for j, tok in enumerate(words):
+                    esc_tok = escape_ass_text(tok)
+                    if j == w_idx:
+                        # Từ đang đọc: màu vàng nổi bật + bật cỡ nhẹ
+                        parts.append(r"{\c&H0000EAFF&\fscx110\fscy110}" + esc_tok + r"{\c&H00FFFFFF&\fscx100\fscy100}")
+                    else:
+                        parts.append(esc_tok)
+                # Nhịp pop nhẹ cho câu đầu tiên của cụm
+                prefix = r"{\t(0,70,\fscx106\fscy106)\t(70,150,\fscx100\fscy100)}" if w_idx == 0 else ""
+                events.append(
+                    f"Dialogue: 0,{format_ass_time(w_cursor)},{format_ass_time(max(w_cursor + 0.05, w_end))},Shorts,,0,0,0,,{prefix}{' '.join(parts)}"
+                )
+                w_cursor = w_end
+        else:
+            txt = escape_ass_text(phrase)
+            prefix = r"{\t(0,80,\fscx108\fscy108)\t(80,160,\fscx100\fscy100)}" if style_mode == "kinetic" else ""
+            events.append(f"Dialogue: 0,{format_ass_time(s_t)},{format_ass_time(e_t)},Shorts,,0,0,0,,{prefix}{txt}")
 
     ass_path.parent.mkdir(parents=True, exist_ok=True)
     ass_path.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
@@ -191,6 +228,7 @@ def main() -> int:
     ap.add_argument("--bgm-db", type=float, default=-22.0, help="Mức âm lượng nhạc nền tính theo dB (mặc định -22).")
     ap.add_argument("--sfx-plan", default="", help="File JSON danh sách SFX: [{\"file\": \"...\", \"at\": 2.5, \"volume_db\": -6}].")
     ap.add_argument("--srt", default="", help="File phụ đề .srt để burn lên vùng an toàn 9:16.")
+    ap.add_argument("--sub-style", choices=["kinetic", "static"], default="kinetic", help="Kiểu phụ đề: kinetic (nhảy màu vàng từng từ, mặc định) hoặc static.")
     ap.add_argument("--no-burn-sub", action="store_true", help="Không burn phụ đề (để đưa sang CapCut làm chữ động).")
     ap.add_argument("--font", default="Be Vietnam Pro", help="Tên font tiếng Việt cài trên Windows (mặc định: Be Vietnam Pro).")
     ap.add_argument("--font-size", type=int, default=68, help="Cỡ chữ phụ đề trên khung 1080x1920 (mặc định: 68).")
@@ -288,7 +326,7 @@ def main() -> int:
             srt_path = Path(args.srt).resolve()
             if srt_path.is_file():
                 ass_path = out_path.with_suffix(".ass")
-                srt_to_shorts_ass(srt_path, ass_path, args.font, args.font_size, args.margin_v)
+                srt_to_shorts_ass(srt_path, ass_path, args.font, args.font_size, args.margin_v, style_mode=args.sub_style)
                 escaped_ass = escape_ffmpeg_filter_path(ass_path)
                 vf_chain.append(f"ass='{escaped_ass}'")
                 print(f"- Đã tạo phụ đề ASS: {ass_path}")
