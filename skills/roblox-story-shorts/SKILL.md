@@ -98,9 +98,10 @@ python "<skill_dir>/scripts/audio_timing.py" check
    * `ReplicatedStorage/StoryKit/LightingPresets` ([LightingPresets.luau](./luau/LightingPresets.luau))
    * `ReplicatedStorage/StoryKit/FaceModule` ([FaceModule.luau](./luau/FaceModule.luau)) — có sẵn 12 cảm xúc + `PlayMouthTrack` lip-sync tiếng Việt
    * `ReplicatedStorage/StoryKit/ActorModule` ([ActorModule.luau](./luau/ActorModule.luau))
-   * `ReplicatedStorage/StoryKit/DirectorModule` ([DirectorModule.luau](./luau/DirectorModule.luau))
-   * `ReplicatedStorage/StoryKit/SetBuilderModule` ([SetBuilderModule.luau](./luau/SetBuilderModule.luau)) — tự dựng phố tương phản / phòng nội thất / lớp học đẹp
+   * `ReplicatedStorage/StoryKit/PropBuilderModule` ([PropBuilderModule.luau](./luau/PropBuilderModule.luau)) — xe cộ tỷ lệ chuẩn R15 (siêu xe, sedan, xe máy Việt Nam), điện thoại số dư, bảng hiệu chữ Việt 3D, tiền/vàng, `SnapToFloor` & `FitHeight`
+   * `ReplicatedStorage/StoryKit/SetBuilderModule` ([SetBuilderModule.luau](./luau/SetBuilderModule.luau)) — tự dựng 5 bối cảnh đẹp (Phố tương phản có sẵn xe, Phòng nội thất, Lớp học, Công viên, Siêu thị/Cửa hàng)
    * `ReplicatedStorage/StoryKit/CharacterBuilderModule` ([CharacterBuilderModule.luau](./luau/CharacterBuilderModule.luau)) — tự tạo nhân vật R15 mặc đồ + tóc 3D + phụ kiện
+   * `ReplicatedStorage/StoryKit/DirectorModule` ([DirectorModule.luau](./luau/DirectorModule.luau))
    * `StarterPlayer/StarterPlayerScripts/ShotRunner` ([ShotRunner.client.luau](./luau/ShotRunner.client.luau))
 2. **Dựng bối cảnh & nhân vật** vào `Workspace/StoryScene/`:
    * Đọc [references/template-setup.md](./references/template-setup.md).

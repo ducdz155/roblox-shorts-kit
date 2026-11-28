@@ -2,14 +2,16 @@
 --[[
 	SetBuilderModule.luau
 	Đặt tại: ReplicatedStorage/StoryKit/SetBuilderModule (ModuleScript)
-	Tự động dựng bối cảnh Stylized Low-Poly đẹp mắt (không phải khối hộp thô) trong Workspace/StoryScene/Set:
-	- BuildStreetSet(parent): Phố tương phản 2 bên (Nhà gỗ nghèo bên trái vs Biệt thự vàng bên phải,
-	  đường nhựa vạch kẻ vàng, vỉa hè, đèn đường phát sáng, cây xanh tán tầng, hàng rào).
-	- BuildRoomSet(parent, style): Phòng nội thất 3 tường (mở mặt trước cho camera 9:16), cửa sổ ánh nắng,
-	  giường/gối/chăn, bàn học/đèn bàn, thảm, tranh treo tường. style = "poor" | "rich" | "normal".
-	- BuildClassroomSet(parent): Lớp học có bảng xanh, bàn giáo viên, dãy bàn học sinh, cửa sổ, đồng hồ.
-	- SanitizeModel(model): Gỡ bỏ mọi Script/LocalScript lạ nếu AI chèn thêm model từ Creator Store.
+	Tự động dựng 5 bối cảnh Stylized Low-Poly tỷ lệ chuẩn R15 (tích hợp xe cộ, bảng hiệu, đạo cụ từ PropBuilderModule):
+	- BuildStreetSet(parent)           : Phố tương phản (Nhà gỗ + xe máy vs Biệt thự vàng + siêu xe, đường, vạch qua đường, bó vỉa, đèn, cây).
+	- BuildRoomSet(parent, style)      : Phòng nội thất 3 tường mở mặt trước 9:16 + giường, bàn, laptop, tiền/vàng ("poor"|"rich"|"normal").
+	- BuildClassroomSet(parent)        : Lớp học (bảng xanh, bàn giáo viên, dãy bàn học sinh, cửa sổ).
+	- BuildParkSet(parent)             : Công viên (lối đi lát đá, đài phun nước, ghế băng, đèn đường, cây xanh).
+	- BuildShopSet(parent, shopTitle)  : Cửa hàng / Siêu thị mini 3 tường mở mặt trước + kệ hàng, quầy thu ngân, bảng hiệu tiếng Việt 3D.
+	- SanitizeModel(model)             : Gỡ bỏ mọi Script/LocalScript lạ nếu AI chèn thêm model từ Creator Store.
 ]]
+
+local PropBuilder = require(script.Parent:WaitForChild("PropBuilderModule"))
 
 local SetBuilderModule = {}
 
@@ -265,7 +267,7 @@ function SetBuilderModule.BuildStreetSet(customParent: Instance?, origin: Vector
 		})
 	end
 
-	-- Vỉa hè trước 2 ngôi nhà
+	-- Vỉa hè & bó vỉa sắc nét trước 2 ngôi nhà + vạch qua đường zebra
 	makePart({
 		Name = "Sidewalk",
 		Size = Vector3.new(160, 0.5, 8),
@@ -274,6 +276,23 @@ function SetBuilderModule.BuildStreetSet(customParent: Instance?, origin: Vector
 		Material = Enum.Material.Concrete,
 		Parent = setModel,
 	})
+	makePart({
+		Name = "Curb",
+		Size = Vector3.new(160, 0.56, 0.55),
+		Position = o + Vector3.new(0, 0.28, 3.05),
+		Color = Color3.fromRGB(224, 226, 230),
+		Material = Enum.Material.Concrete,
+		Parent = setModel,
+	})
+	for z = 5, 19, 2.8 do
+		makePart({
+			Name = "CrosswalkStripe",
+			Size = Vector3.new(6.0, 0.06, 1.35),
+			Position = o + Vector3.new(0, 0.27, z),
+			Color = Color3.fromRGB(246, 246, 248),
+			Parent = setModel,
+		})
+	end
 
 	-- --- BÊN TRÁI: NHÀ GỖ NGHÈO ---
 	local poorOrigin = o + Vector3.new(-15, 0, -14)
@@ -442,6 +461,12 @@ function SetBuilderModule.BuildStreetSet(customParent: Instance?, origin: Vector
 	buildStreetLamp(setModel, o + Vector3.new(-8, 0.5, 2.2), 1)
 	buildStreetLamp(setModel, o + Vector3.new(10, 0.5, 2.2), 1)
 
+	-- Xe cộ tỷ lệ chuẩn R15 tăng mạnh độ tương phản giàu - nghèo!
+	PropBuilder.BuildMotorbike(setModel, CFrame.new(o + Vector3.new(-19, 0.5, 1.4)) * CFrame.Angles(0, math.rad(-68), 0), Color3.fromRGB(156, 62, 54))
+	PropBuilder.BuildSupercar(setModel, CFrame.new(o + Vector3.new(17, 0.25, 7.6)) * CFrame.Angles(0, math.rad(82), 0), Color3.fromRGB(244, 192, 42))
+	PropBuilder.BuildSedan(setModel, CFrame.new(o + Vector3.new(-24, 0.25, 16.5)) * CFrame.Angles(0, math.rad(-90), 0), Color3.fromRGB(68, 128, 196))
+	PropBuilder.BuildBench(setModel, CFrame.new(o + Vector3.new(-2, 0.5, -2.5)) * CFrame.Angles(0, math.rad(180), 0))
+
 	return {
 		SetModel = setModel,
 		SpawnPoints = {
@@ -519,10 +544,15 @@ function SetBuilderModule.BuildRoomSet(customParent: Instance?, style: ("poor" |
 	makePart({ Name = "Blanket", Size = Vector3.new(5.85, 0.96, 5.4), Position = o + Vector3.new(-7.6, 2.4, -3.0), Color = bedColor, Material = Enum.Material.Fabric, Parent = setModel })
 	makePart({ Name = "Pillow", Size = Vector3.new(3.6, 0.65, 1.8), Position = o + Vector3.new(-7.6, 3.05, -7.6), Color = Color3.fromRGB(255, 255, 255), Material = Enum.Material.Fabric, Parent = setModel })
 
-	-- Bàn học bên phải
+	-- Bàn học bên phải + laptop + đạo cụ theo style
 	makePart({ Name = "DeskTop", Size = Vector3.new(5.6, 0.35, 3.0), Position = o + Vector3.new(7.8, 3.6, -7.8), Color = Color3.fromRGB(132, 92, 62), Material = Enum.Material.Wood, Parent = setModel })
 	makePart({ Name = "DeskLegL", Size = Vector3.new(0.4, 3.0, 2.6), Position = o + Vector3.new(5.3, 2.1, -7.8), Color = Color3.fromRGB(92, 64, 44), Material = Enum.Material.Wood, Parent = setModel })
 	makePart({ Name = "DeskLegR", Size = Vector3.new(0.4, 3.0, 2.6), Position = o + Vector3.new(10.3, 2.1, -7.8), Color = Color3.fromRGB(92, 64, 44), Material = Enum.Material.Wood, Parent = setModel })
+	PropBuilder.BuildLaptop(setModel, CFrame.new(o + Vector3.new(7.8, 3.78, -7.8)), if s == "rich" then "+100.000.000đ" else "SỐ DƯ: 15.000đ")
+	if s == "rich" then
+		PropBuilder.BuildGoldBarPile(setModel, o + Vector3.new(5.8, 3.78, -7.6))
+		PropBuilder.BuildMoneyStack(setModel, o + Vector3.new(9.6, 3.78, -7.4), 1.0)
+	end
 
 	return {
 		SetModel = setModel,
@@ -573,6 +603,113 @@ function SetBuilderModule.BuildClassroomSet(customParent: Instance?, origin: Vec
 			Teacher = o + Vector3.new(0, 3.6, -9.2),
 			StudentFront = o + Vector3.new(0, 3.6, 1.0),
 			StudentSide = o + Vector3.new(7.5, 3.6, 1.0),
+		},
+	}
+end
+
+-- =========================================================================
+-- 4. CÔNG VIÊN (Lối đi lát đá, đài phun nước, ghế băng, cây xanh, đèn đường)
+-- =========================================================================
+function SetBuilderModule.BuildParkSet(customParent: Instance?, origin: Vector3?): SetAnchors
+	local container = ensureSetContainer(customParent)
+	local o = origin or Vector3.new(0, 0, 0)
+
+	local setModel = Instance.new("Model")
+	setModel.Name = "ParkSet"
+	setModel.Parent = container
+
+	makePart({ Name = "ParkGrass", Size = Vector3.new(150, 1, 130), Position = o + Vector3.new(0, -0.5, -10), Color = Color3.fromRGB(92, 168, 82), Material = Enum.Material.Grass, Parent = setModel })
+	makePart({ Name = "MainPath", Size = Vector3.new(12, 0.22, 90), Position = o + Vector3.new(0, 0.11, -10), Color = Color3.fromRGB(212, 206, 192), Material = Enum.Material.Cobblestone, Parent = setModel })
+	makePart({ Name = "Plaza", Size = Vector3.new(26, 0.26, 26), Position = o + Vector3.new(0, 0.13, -12), Color = Color3.fromRGB(220, 214, 200), Material = Enum.Material.Cobblestone, Parent = setModel })
+
+	-- Đài phun nước giữa công viên
+	makePart({ Name = "FountainBasin", Size = Vector3.new(9.5, 1.4, 9.5), Position = o + Vector3.new(0, 0.9, -14), Color = Color3.fromRGB(232, 230, 224), Material = Enum.Material.Marble, Parent = setModel })
+	makePart({ Name = "FountainWater", Size = Vector3.new(8.2, 0.9, 8.2), Position = o + Vector3.new(0, 1.25, -14), Color = Color3.fromRGB(72, 182, 236), Material = Enum.Material.Glass, Transparency = 0.25, Parent = setModel })
+	makePart({ Name = "FountainPillar", Size = Vector3.new(1.8, 4.2, 1.8), Position = o + Vector3.new(0, 2.8, -14), Color = Color3.fromRGB(236, 234, 228), Material = Enum.Material.Marble, Parent = setModel })
+	makePart({ Name = "FountainTopJet", Size = Vector3.new(0.8, 1.8, 0.8), Position = o + Vector3.new(0, 5.4, -14), Color = Color3.fromRGB(165, 228, 255), Material = Enum.Material.Neon, Transparency = 0.25, Parent = setModel })
+
+	-- Ghế băng, đèn đường & cây xanh 2 bên
+	PropBuilder.BuildBench(setModel, CFrame.new(o + Vector3.new(-8.5, 0.26, -3)) * CFrame.Angles(0, math.rad(155), 0))
+	PropBuilder.BuildBench(setModel, CFrame.new(o + Vector3.new(8.5, 0.26, -3)) * CFrame.Angles(0, math.rad(-155), 0))
+	buildStreetLamp(setModel, o + Vector3.new(-7.5, 0.11, 4), 1)
+	buildStreetLamp(setModel, o + Vector3.new(7.5, 0.11, 4), 1)
+
+	buildTree(setModel, o + Vector3.new(-19, 0, -8), 1.2)
+	buildTree(setModel, o + Vector3.new(19, 0, -8), 1.25)
+	buildTree(setModel, o + Vector3.new(-15, 0, -25), 1.35)
+	buildTree(setModel, o + Vector3.new(15, 0, -25), 1.3)
+
+	return {
+		SetModel = setModel,
+		SpawnPoints = {
+			Center = o + Vector3.new(0, 3.2, 0),
+			LeftBench = o + Vector3.new(-6, 3.2, -1),
+			RightBench = o + Vector3.new(6, 3.2, -1),
+		},
+	}
+end
+
+-- =========================================================================
+-- 5. CỬA HÀNG / SIÊU THỊ MINI (Mở mặt trước 9:16 + quầy thu ngân + kệ hàng + bảng hiệu)
+-- =========================================================================
+function SetBuilderModule.BuildShopSet(customParent: Instance?, shopTitle: string?, origin: Vector3?): SetAnchors
+	local container = ensureSetContainer(customParent)
+	local o = origin or Vector3.new(0, 0, 0)
+
+	local setModel = Instance.new("Model")
+	setModel.Name = "ShopSet"
+	setModel.Parent = container
+
+	makePart({ Name = "TileFloor", Size = Vector3.new(28, 0.6, 22), Position = o + Vector3.new(0, 0.3, 0), Color = Color3.fromRGB(240, 242, 246), Material = Enum.Material.SmoothPlastic, Parent = setModel })
+	makePart({ Name = "BackWall", Size = Vector3.new(28, 13, 0.8), Position = o + Vector3.new(0, 6.8, -11), Color = Color3.fromRGB(246, 248, 252), Parent = setModel })
+	makePart({ Name = "LeftWall", Size = Vector3.new(0.8, 13, 22), Position = o + Vector3.new(-14, 6.8, 0), Color = Color3.fromRGB(242, 245, 250), Parent = setModel })
+	makePart({ Name = "RightWall", Size = Vector3.new(0.8, 13, 22), Position = o + Vector3.new(14, 6.8, 0), Color = Color3.fromRGB(242, 245, 250), Parent = setModel })
+	makePart({ Name = "HeaderBanner", Size = Vector3.new(28, 2.2, 0.85), Position = o + Vector3.new(0, 12.2, -10.6), Color = Color3.fromRGB(32, 112, 212), Parent = setModel })
+
+	-- Bảng hiệu tiếng Việt sắc nét phía sau quầy
+	PropBuilder.BuildSignboard(
+		setModel,
+		CFrame.new(o + Vector3.new(0, 9.5, -10.35)) * CFrame.Angles(0, math.rad(180), 0),
+		shopTitle or "SIÊU THỊ 24H — NƯỚC LÃ 50 TRIỆU",
+		Vector2.new(13.5, 2.6),
+		Color3.fromRGB(24, 34, 62),
+		Color3.fromRGB(255, 226, 66)
+	)
+
+	-- Quầy thu ngân giữa cửa hàng
+	makePart({ Name = "Counter", Size = Vector3.new(9.5, 3.2, 2.6), Position = o + Vector3.new(0, 2.2, -5.2), Color = Color3.fromRGB(236, 238, 244), Parent = setModel })
+	makePart({ Name = "CounterTop", Size = Vector3.new(9.8, 0.25, 2.9), Position = o + Vector3.new(0, 3.9, -5.2), Color = Color3.fromRGB(48, 126, 224), Parent = setModel })
+	PropBuilder.BuildLaptop(setModel, CFrame.new(o + Vector3.new(-2.4, 4.02, -5.2)), "TỔNG: 50.000.000đ")
+	PropBuilder.BuildMoneyStack(setModel, o + Vector3.new(2.2, 4.02, -5.0), 1.0)
+
+	-- Kệ hàng đầy màu sắc 2 bên
+	local itemColors = {
+		Color3.fromRGB(238, 86, 82),
+		Color3.fromRGB(72, 178, 238),
+		Color3.fromRGB(248, 202, 58),
+		Color3.fromRGB(88, 198, 108),
+	}
+	for _, sideX in ipairs({ -10.5, 10.5 }) do
+		makePart({ Name = "ShelfBack", Size = Vector3.new(2.2, 7.6, 12.5), Position = o + Vector3.new(sideX, 4.4, -2.0), Color = Color3.fromRGB(218, 222, 230), Material = Enum.Material.Metal, Parent = setModel })
+		for row = 1, 3 do
+			for col = -2, 2 do
+				makePart({
+					Name = "ProductBox",
+					Size = Vector3.new(1.1, 1.15, 1.4),
+					Position = o + Vector3.new(sideX + (if sideX < 0 then 0.85 else -0.85), 1.8 + (row - 1) * 2.1, -2.0 + col * 2.1),
+					Color = itemColors[((row + col) % #itemColors) + 1],
+					Parent = setModel,
+				})
+			end
+		end
+	end
+
+	return {
+		SetModel = setModel,
+		SpawnPoints = {
+			Cashier = o + Vector3.new(0, 3.6, -7.8),
+			Customer = o + Vector3.new(0, 3.6, -1.8),
+			CustomerSide = o + Vector3.new(4.5, 3.6, 1.5),
 		},
 	}
 end

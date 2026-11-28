@@ -48,9 +48,10 @@ Skill này điều phối toàn bộ hệ sinh thái trên máy (**`roblox-story
 ---
 
 ### Pha 1: Tự viết kịch bản & kế hoạch cảnh (`<project>/script.json`)
-Đọc `<CORE_DIR>/references/story-formula.md` và `<CORE_DIR>/references/camera-grammar.md`, sau đó tạo `<project>/script.json` gồm:
-* `title`, `set_preset` (`"street"` | `"room_poor"` | `"room_rich"` | `"room_normal"` | `"classroom"`), `lighting_default` (`"Noon"` | `"Morning"` | `"Sunset"` | `"Night"` | `"Dramatic"`).
-* `actors`: danh sách nhân vật kèm `preset` khớp với `CharacterBuilderModule` (`"boy_poor"`, `"boy_casual"`, `"girl_casual"`, `"rich_boss"`, `"dad_tired"`, `"teacher"`) và `spawn` (`"MainLeft"`, `"MainRight"`, `"MainCenter"`, `"Center"`...).
+Đọc `<CORE_DIR>/references/story-formula.md`, `<CORE_DIR>/references/camera-grammar.md` (và tham khảo `<CORE_DIR>/examples/viral-ideas-bank.md` nếu cần gợi ý Hook/Twist), sau đó tạo `<project>/script.json` gồm:
+* `title`, `set_preset` (`"street"` | `"room_poor"` | `"room_rich"` | `"room_normal"` | `"classroom"` | `"park"` | `"shop"`), `lighting_default` (`"Noon"` | `"Morning"` | `"Sunset"` | `"Night"` | `"Dramatic"`).
+* `props`: các đạo cụ/xe đặc trưng theo kịch bản từ `PropBuilderModule` (`BuildSupercar`, `BuildSedan`, `BuildMotorbike`, `BuildSmartphone`, `BuildSignboard`, `BuildMoneyStack`, `BuildGoldBarPile`, `BuildBench`, `BuildLaptop`).
+* `actors`: danh sách nhân vật kèm `preset` khớp với `CharacterBuilderModule` (`"boy_poor"`, `"boy_casual"`, `"girl_casual"`, `"rich_boss"`, `"dad_tired"`, `"teacher"`) và `spawn` (`"MainLeft"`, `"MainRight"`, `"MainCenter"`, `"Center"`, `"Cashier"`, `"Customer"`...).
 * `shots`: mỗi shot 10–18 từ (2–4 giây), có `id`, `text`, `actor_focus`, `mood` (1 trong 12 mood của `FaceModule`), `anim` (`idle`, `talk`, `point`, `shock`, `nod`, `shake`, `sleep`, `cheer`), `shot_type` (`WS`, `MS`, `MCU`, `CU`, `Low`, `High`), `lighting` (nếu đổi bối cảnh/cao trào), và `sfx` (tên hiệu ứng nếu có: `whoosh`, `shock`, `coin`, `pop`).
 
 ---
@@ -80,23 +81,25 @@ Sau đó tự tạo `<project>/sfx/sfx_plan.json` ghép đúng mốc `start` t�
 
 ---
 
-### Pha 4: Tự nạp toàn bộ Luau + Tự dựng Bối cảnh & Nhân vật trong Roblox Studio
+### Pha 4: Tự nạp toàn bộ Luau + Tự dựng Bối cảnh, Xe cộ & Nhân vật trong Roblox Studio
 Qua **MCP `Roblox_Studio`**, thực hiện tự động:
-1. Tạo thư mục `ReplicatedStorage/StoryKit` (nếu chưa có) và nạp đầy đủ **7 ModuleScript**:
+1. Tạo thư mục `ReplicatedStorage/StoryKit` (nếu chưa có) và nạp đầy đủ **8 ModuleScript** (chú ý nạp `PropBuilderModule` trước `SetBuilderModule`):
    * `LightingPresets` ← `<CORE_DIR>/luau/LightingPresets.luau`
    * `FaceModule` ← `<CORE_DIR>/luau/FaceModule.luau`
    * `ActorModule` ← `<CORE_DIR>/luau/ActorModule.luau`
-   * `DirectorModule` ← `<CORE_DIR>/luau/DirectorModule.luau`
+   * `PropBuilderModule` ← `<CORE_DIR>/luau/PropBuilderModule.luau`
    * `SetBuilderModule` ← `<CORE_DIR>/luau/SetBuilderModule.luau`
    * `CharacterBuilderModule` ← `<CORE_DIR>/luau/CharacterBuilderModule.luau`
+   * `DirectorModule` ← `<CORE_DIR>/luau/DirectorModule.luau`
    * `ShotData` ← `<project>/ShotData.luau` (đã có sẵn `mouthTrack` lip-sync!)
 2. Nạp LocalScript `StarterPlayer/StarterPlayerScripts/ShotRunner` ← `<CORE_DIR>/luau/ShotRunner.client.luau`.
    * Nếu muốn tự chạy ngay khi bấm Play, đổi `AUTO_PLAY_ON_START = true` trong `ShotRunner`.
-3. Chạy 1 đoạn lệnh khởi tạo bối cảnh & nhân vật trong Studio (qua tool `run_code` / `execute_luau` của MCP `Roblox_Studio`):
-   * Kiểm tra `ReplicatedStorage/Templates` trước; nếu trống thì gọi `SetBuilderModule.BuildStreetSet()` (hoặc `BuildRoomSet` / `BuildClassroomSet` đúng `set_preset` của `script.json`).
+3. Chạy 1 đoạn lệnh khởi tạo bối cảnh, xe cộ, đạo cụ & nhân vật trong Studio (qua tool `run_code` / `execute_luau` của MCP `Roblox_Studio`):
+   * Kiểm tra `ReplicatedStorage/Templates` trước; nếu trống thì gọi `SetBuilderModule.BuildStreetSet()` (hoặc `BuildRoomSet`, `BuildClassroomSet`, `BuildParkSet`, `BuildShopSet` đúng `set_preset` của `script.json`).
+   * Đặt thêm xe cộ/đạo cụ đặc trưng từ `PropBuilderModule` (`BuildSupercar`, `BuildSedan`, `BuildMotorbike`, `BuildSmartphone`, `BuildSignboard`, `BuildMoneyStack`, `BuildGoldBarPile`) và dùng `PropBuilderModule.SnapToFloor()` / `FitHeight()` đảm bảo tỷ lệ chuẩn R15 không bay lơ lửng.
+   * Nếu chèn model đẹp miễn phí từ Creator Store bằng MCP, luôn gọi `SetBuilderModule.SanitizeModel(model)` + `PropBuilderModule.FitHeight()` + `SnapToFloor()`.
    * Gọi `CharacterBuilderModule.Build(name, preset, spawnPos)` cho từng nhân vật trong `script.json`, hướng mặt về phía camera (`+Z`) bằng `ActorModule.FaceTarget`.
    * Áp dụng ánh sáng mở đầu bằng `LightingPresets.Apply(lighting_default)`.
-   * Nếu máy có plugin animation (`roblox-code-brain`) và người dùng muốn gắn Animation ID từ Blender, điền ID vào `ActorModule.ANIMATION_IDS`.
 
 ---
 

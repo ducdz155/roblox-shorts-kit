@@ -19,7 +19,8 @@ roblox-shorts-kit/
         │   └── camera-grammar.md                    # Luật cỡ cảnh 9:16 & vùng an toàn phụ đề
         ├── luau/
         │   ├── LightingPresets.luau                 # 5 preset ánh sáng (Noon, Morning, Sunset, Night, Dramatic)
-        │   ├── SetBuilderModule.luau                # Tự dựng phố tương phản / phòng nội thất / lớp học + SanitizeModel
+        │   ├── PropBuilderModule.luau               # Xe cộ tỷ lệ chuẩn R15 (siêu xe, sedan, xe máy VN) + điện thoại số dư, bảng hiệu 3D, tiền/vàng
+        │   ├── SetBuilderModule.luau                # 5 bối cảnh stylized (Phố tương phản có xe, Phòng, Lớp học, Công viên, Siêu thị)
         │   ├── CharacterBuilderModule.luau          # Tự tạo nhân vật R15 có tóc 3D, quần áo, phụ kiện (không logo mặc định)
         │   ├── FaceModule.luau                      # 12 cảm xúc + chớp mắt + lip-sync khẩu hình tiếng Việt (không cần decal)
         │   ├── ActorModule.luau                     # Diễn xuất R15/R6 (Animation ID Blender + procedural fallback)
@@ -30,6 +31,7 @@ roblox-shorts-kit/
         │   ├── studio_capture.py                    # Tự tìm cửa sổ Roblox Studio & quay vùng 9:16 bằng ffmpeg gdigrab
         │   └── assemble_short.py                    # Ghép 1080x1920 + voice + SFX + BGM -22dB + -14 LUFS + phụ đề kinetic nhảy màu từng từ
         └── examples/
+            ├── viral-ideas-bank.md                  # Kho 20 ý tưởng viral (Hook + Twist + Preset + Prompt sẵn dùng)
             ├── shot_plan.example.json               # Mẫu kịch bản & shot plan
             ├── ShotData.example.luau                # Mẫu bảng shot chạy trực tiếp trong Roblox Studio
             └── prompts.md                           # Bộ prompt Autopilot 1 dòng & sửa 1 shot
