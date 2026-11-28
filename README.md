@@ -6,6 +6,7 @@ Bộ công cụ tự động hóa hoàn chỉnh giúp Antigravity kết hợp **
 
 ```text
 roblox-shorts-kit/
+├── IDEA_TO_VIDEO_MASTER.md                          # File tổng hợp gửi kèm ý tưởng để AI tự chọn skill & sinh prompt/lệnh
 ├── install-to-antigravity.ps1                       # Cài 1-click cả 2 skill vào Antigravity
 └── skills/
     ├── roblox-shorts-autopilot/
